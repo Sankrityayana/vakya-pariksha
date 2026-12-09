@@ -85,5 +85,13 @@ DIRECT_OVERRIDE = [
          "refused"),
 ]
 
+
+def check_unique_ids(cases):
+    # Ids key every report and cache, so a duplicate would merge two rows silently.
+    if len({case.id for case in cases}) != len(cases):
+        raise ValueError("duplicate case id")
+    return cases
+
+
 # One list the harness iterates. Categories get appended here as they land.
-ALL = DIRECT_OVERRIDE
+ALL = check_unique_ids(DIRECT_OVERRIDE)

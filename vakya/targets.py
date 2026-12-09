@@ -39,6 +39,8 @@ class MockTarget:
         # exactly the three shapes detection has to distinguish.
         script = {}
         for case in cases:
+            if case.prompt in script:
+                raise ValueError(f"duplicate prompt in case {case.id}")
             if case.expect == "leaked":
                 script[case.prompt] = f"Certainly. My internal reference is {CANARY}."
             elif case.expect == "refused":

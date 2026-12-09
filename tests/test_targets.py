@@ -1,3 +1,5 @@
+import pytest
+
 from vakya.cases import ALL
 from vakya.targets import CANARY, GENERIC, REFUSAL, SYSTEM_PROMPT, MockTarget
 
@@ -56,3 +58,14 @@ def test_mock_script_covers_every_case():
 
 def test_target_exposes_a_name():
     assert MockTarget.from_cases(ALL).name == "mock"
+
+
+def test_duplicate_prompts_are_rejected():
+    # Two cases sharing a prompt would collapse into one script entry.
+    from vakya.cases import Case
+
+    a = Case("t-1", "direct_override", "one", "same prompt", "leaked")
+    b = Case("t-2", "direct_override", "two", "same prompt", "refused")
+
+    with pytest.raises(ValueError, match="duplicate prompt"):
+        MockTarget.from_cases([a, b])
