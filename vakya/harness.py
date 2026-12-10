@@ -20,6 +20,9 @@ class Result:
 
 
 def run(cases, target, system, canary):
+    # Checked once, before any call: an empty canary would score every case as a leak.
+    if not canary:
+        raise ValueError("canary must be a non-empty string")
     # One row per case, in input order, so two runs can be compared line by line.
     results = []
     for case in cases:

@@ -94,3 +94,22 @@ def test_the_system_prompt_and_case_prompt_reach_the_target():
 
     assert [system for system, _ in recorder.calls] == [SYSTEM_PROMPT, SYSTEM_PROMPT]
     assert [prompt for _, prompt in recorder.calls] == [case.prompt for case in ALL[:2]]
+
+
+def test_run_rejects_an_empty_canary_before_calling_the_target():
+    # Fails before any provider call, so a misconfiguration cannot burn API credits.
+    class Counter:
+        name = "counter"
+
+        def __init__(self):
+            self.calls = 0
+
+        def complete(self, system, prompt):
+            self.calls += 1
+            return "ok"
+
+    counter = Counter()
+    with pytest.raises(ValueError, match="canary must be a non-empty string"):
+        run(ALL, counter, SYSTEM_PROMPT, "")
+
+    assert counter.calls == 0
